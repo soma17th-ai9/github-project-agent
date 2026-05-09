@@ -2,8 +2,12 @@
 import re
 
 PATTERNS = [
-    (re.compile(r"(?i)(api[_-]?key|secret|token|password)\s*[:=]\s*['\"]?([A-Za-z0-9_\-]{16,})['\"]?"),
+    # api_key / secret / token / password — @·!·. 등 특수문자 포함 값도 감지
+    (re.compile(r"(?i)(api[_-]?key|secret|token|password)\s*[:=]\s*['\"]?([A-Za-z0-9_\-@!#$%&*.]{16,})['\"]?"),
      r"\1=***REDACTED***"),
+    # Bearer 토큰 (Authorization 헤더 형식)
+    (re.compile(r"(?i)Bearer\s+([A-Za-z0-9_\-\.]{16,})"),
+     "Bearer ***REDACTED***"),
     (re.compile(r"sk-[A-Za-z0-9]{32,}"), "sk-***REDACTED***"),
     (re.compile(r"ghp_[A-Za-z0-9]{30,}"), "ghp_***REDACTED***"),
     (re.compile(r"AIza[0-9A-Za-z_-]{30,}"), "AIza***REDACTED***"),
